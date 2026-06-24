@@ -5,9 +5,6 @@ viscous Burgers' equation using PyTorch — no training data, just physics.
 
 This is the canonical PINN benchmark from
 [Raissi, Perdikaris & Karniadakis (2019)](https://www.sciencedirect.com/science/article/pii/S0021999118307125).
-It's a great first project for moving from CFD into scientific machine learning,
-because the *physics* (a nonlinear advection–diffusion PDE) is already familiar to you —
-only the *learning* part is new.
 
 ## The problem
 
@@ -17,7 +14,7 @@ $$u_t + u\,u_x - \nu\,u_{xx} = 0,\qquad x\in[-1,1],\ t\in[0,1],\qquad \nu = \tfr
 - **Boundary conditions:** $u(-1,t) = u(1,t) = 0$
 
 The solution develops a steep gradient (a near-shock) close to $x=0$ as time
-increases — the same advection-vs-diffusion competition you know from CFD.
+increases — a classic competition between nonlinear advection and diffusion.
 
 ## How a PINN works (the one idea)
 
@@ -50,28 +47,3 @@ python pinn_burgers.py
 Trains in a few minutes on CPU. Produces:
 - `solution_heatmap.png` — $u(x,t)$ over the whole domain
 - `snapshots.png` — $u$ vs $x$ at $t = 0.25, 0.50, 0.75$ (watch the gradient sharpen)
-
-## How to read the code (start here if you're rusty)
-
-`pinn_burgers.py` is ordered top-to-bottom as you'd think about the problem:
-1. **`PINN`** — the network. (Why `tanh` and not `ReLU`? See the comment.)
-2. **`pde_residual`** — the heart: autograd to get `u_x`, `u_t`, `u_xx`.
-3. **`make_training_points`** — sample interior / IC / BC points.
-4. **`compute_loss`** — the three-term loss above.
-5. **`train`** — Adam, then optional L-BFGS refinement.
-6. **`plot`** — visualise.
-
-## Things to try next (turn understanding into talking points)
-
-- Change `NU` (viscosity) and watch the gradient get sharper/softer.
-- Remove the L-BFGS stage — see how much it matters for accuracy.
-- Plot the PDE residual field to see *where* the network struggles (near the shock).
-- Compare against a reference solution (the analytical/Cole–Hopf or a fine CFD run).
-- **Extend to 2-D** (e.g. steady heat conduction or a low-Re lid-driven cavity).
-
-## Why this matters for interviews
-
-After the ML-knowledge gap came up before, the goal isn't just to *have* this repo —
-it's to be able to explain, from memory: why tanh, what `create_graph=True` does,
-why the loss has three terms, and what PINNs are good at (and bad at — e.g. stiff
-gradients, multi-scale problems). Owning those answers is the real deliverable.
